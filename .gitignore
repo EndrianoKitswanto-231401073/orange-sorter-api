@@ -1,0 +1,73 @@
+
+# ==============================
+# Environment & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Python Virtual Environment
+# ==============================
+.venv/
+venv/
+env/
+
+# ==============================
+# Python Cache
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==============================
+# Testing Files
+# ==============================
+.pytest_cache/
+.coverage
+htmlcov/
+test_*.py
+*_test.py
+tests/
+
+# Specific simulation files
+simulate_esp32cam.py
+test_upload.py
+
+# ==============================
+# Test Images
+# ==============================
+test.jpg
+test_*.jpg
+test_*.jpeg
+test_*.png
+
+# ==============================
+# Logs
+# ==============================
+*.log
+
+# ==============================
+# Build & Distribution
+# ==============================
+build/
+dist/
+*.egg-info/
+
+# ==============================
+# IDE & Editor
+# ==============================
+.idea/
+.vscode/
+
+# ==============================
+# Vercel
+# ==============================
+.vercel/
+
+# ==============================
+# OS Files
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
