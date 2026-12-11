@@ -1,76 +1,74 @@
-
-from fastapi import FastAPI, Request, HTTPException, Header
-from app.config import supabase, SUPABASE_BUCKET_NAME
-from datetime import datetime
 from uuid import uuid4
+from datetime import datetime
+from fastapi import FastAPI, Request, HTTPException, Header
+
+from app.utils.validators import validate_image
+from app.config import supabase, SUPABASE_BUCKET_NAME
+from app.services.storage import upload_image
 
 app = FastAPI(
-    title="ESP32-CAM API",
-    description="API untuk menerima dan menyimpan gambar dari ESP32-CAM",
+    title="Orange Sorter API",
+    description="API untuk tugas sortir jeruk",
     version="1.0.0"
 )
 
-MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
-
+MAX_FILE_SIZE = 2 * 1024 * 1024  # 2 MB
 
 @app.get("/")
 def root():
     return {
         "success": True,
-        "message": "ESP32-CAM API is running"
+        "message": "Orange sorter API is running"
     }
 
-
-@app.post("/hasil")
-async def upload_hasil(
+@app.post("/api/v1/classifications")
+async def classify_orange(
     request: Request,
     device_id: str = Header(default="unknown", alias="X-Device-ID"),
-    captured_at: str = Header(default=None, alias="X-Captured-At")
 ):
-    image_bytes = await request.body()
-
-    if not image_bytes:
-        raise HTTPException(status_code=400, detail="Gambar tidak boleh kosong.")
-
-    if len(image_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=413, detail="Ukuran gambar maksimal 10 MB.")
-
-    if not (
-        image_bytes.startswith(b"\xff\xd8")
-        and image_bytes.endswith(b"\xff\xd9")
-    ):
-        raise HTTPException(status_code=400, detail="File bukan gambar JPEG valid.")
-
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"{timestamp}_{uuid4().hex[:8]}.jpg"
-    file_path = f"uploads/{filename}"
-
     try:
-        supabase.storage.from_(SUPABASE_BUCKET_NAME).upload(
-            path=file_path,
-            file=image_bytes,
-            file_options={
-                "content-type": "image/jpeg",
-                "upsert": "false"
-            }
-        )
+        # 1. Receive image
+        image_bytes = await request.body()
 
+        # 2. Validate image
+        validate_image(image_bytes)
+
+        # 3. Image preprocessing
+        # TODO: preprocess_image()
+
+        # 4. Classification
+        # TODO: label, confidence = classify_image()
+
+        # 5. Upload original image
+        image_data = upload_image(image_bytes)
+        image_url = image_data["image_url"]
+
+        # 6. Save classification result
+        # TODO: classified_at = save_result()
+
+        # 7. Update Blynk
+        # TODO: update_blynk()
+
+        # 8. Return response
         return {
             "success": True,
-            "message": "Gambar berhasil disimpan.",
+            "message": "Classification successful",
             "data": {
-                "filename": filename,
-                "path": file_path,
-                "bucket": SUPABASE_BUCKET_NAME,
-                "size": len(image_bytes),
-                "format": "JPEG",
                 "device_id": device_id,
-                "captured_at": captured_at
+                "image_url": image_url,
+                "label": label,
+                "confidence": confidence,
+                "classified_at": classified_at
             }
         }
 
-    except Exception:
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        print(f"Classification error: {e}")
+
         raise HTTPException(
             status_code=500,
-            detail="Gagal menyimpan gambar ke Supabase Storage."
+            detail="Terjadi kesalahan saat memproses klasifikasi."
         )

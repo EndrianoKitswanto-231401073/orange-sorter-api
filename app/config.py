@@ -1,4 +1,3 @@
-
 import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
@@ -14,7 +13,7 @@ SUPABASE_SERVICE_ROLE_KEY = os.getenv(
 
 SUPABASE_BUCKET_NAME = os.getenv(
     "SUPABASE_BUCKET_NAME",
-    "hasil"
+    "images"
 )
 
 # Validate credentials
