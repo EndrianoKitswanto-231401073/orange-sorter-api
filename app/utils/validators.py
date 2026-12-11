@@ -2,7 +2,7 @@ from fastapi import HTTPException
 
 MAX_FILE_SIZE = 2 * 1024 * 1024  # 2 MB
 
-def validate_image(image_bytes: bytes):
+def validate_image(image_bytes: bytes) -> None:
     # Check empty image
     if not image_bytes:
         raise HTTPException(

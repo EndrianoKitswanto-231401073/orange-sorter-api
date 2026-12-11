@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from app.config import supabase, SUPABASE_BUCKET_NAME
 
-def upload_image(image_bytes: bytes):
+def upload_image(image_bytes: bytes) -> dict:
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"{timestamp}_{uuid4().hex[:8]}.jpg"
     file_path = f"oranges/{filename}"

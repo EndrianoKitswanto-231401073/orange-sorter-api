@@ -2,9 +2,11 @@ from uuid import uuid4
 from datetime import datetime
 from fastapi import FastAPI, Request, HTTPException, Header
 
-from app.utils.validators import validate_image
-from app.config import supabase, SUPABASE_BUCKET_NAME
+from app.services.classifier import classify_image
+from app.services.database import save_result
 from app.services.storage import upload_image
+from app.utils.validators import validate_image
+from app.utils.image_processing import preprocess_image
 
 app = FastAPI(
     title="Orange Sorter API",
@@ -34,17 +36,18 @@ async def classify_orange(
         validate_image(image_bytes)
 
         # 3. Image preprocessing
-        # TODO: preprocess_image()
+        image_array = preprocess_image(image_bytes)
 
         # 4. Classification
-        # TODO: label, confidence = classify_image()
+        prediction = classify_image(image_array)
+        label = prediction["label"]
+        confidence = prediction["confidence"]
 
         # 5. Upload original image
         image_data = upload_image(image_bytes)
-        image_url = image_data["image_url"]
 
         # 6. Save classification result
-        # TODO: classified_at = save_result()
+        response_data = save_result(device_id, image_data["image_url"], label, confidence)
 
         # 7. Update Blynk
         # TODO: update_blynk()
@@ -54,11 +57,11 @@ async def classify_orange(
             "success": True,
             "message": "Classification successful",
             "data": {
-                "device_id": device_id,
-                "image_url": image_url,
-                "label": label,
-                "confidence": confidence,
-                "classified_at": classified_at
+                "device_id": response_data["device_id"],
+                "image_url": response_data["image_url"],
+                "label": response_data["label"],
+                "confidence": response_data["confidence"],
+                "classified_at": response_data["classified_at"]
             }
         }
 
