@@ -32,6 +32,13 @@ async def update_blynk(
     if not BLYNK_AUTH_TOKEN:
         raise ValueError("BLYNK_AUTH_TOKEN belum dikonfigurasi.")
 
+    if label == "ripe_orange":
+        label = "Ripe"
+    elif label == "rotten_orange":
+        label = "Rotten"
+    else:
+        label = "Unripe"
+
     payload = {
         "token": BLYNK_AUTH_TOKEN,
         "V0": device_id,
