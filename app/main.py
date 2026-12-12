@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi import FastAPI, Request, HTTPException, Header
 
 from app.services.classifier import classify_image
+from app.services.blynk import update_blynk
 from app.services.database import save_result
 from app.services.storage import upload_image
 from app.utils.validators import validate_image
@@ -48,9 +49,16 @@ async def classify_orange(
 
         # 6. Save classification result
         response_data = save_result(device_id, image_data["image_url"], label, confidence)
+        classified_at = datetime.now().astimezone().isoformat()
 
         # 7. Update Blynk
-        # TODO: update_blynk()
+        blynk_result = await update_blynk(
+            device_id=device_id,
+            image_url=image_data["image_url"],
+            label=label,
+            confidence=confidence,
+            classified_at=classified_at
+        )
 
         # 8. Return response
         return {
