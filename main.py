@@ -25,13 +25,13 @@ def root():
     }
 
 @app.post("/api/v1/classifications")
-def classify_orange(
+async def classify_orange(
     request: Request,
     device_id: str = Header(default="unknown", alias="X-Device-ID"),
 ):
     try:
         # 1. Receive image
-        image_bytes = request.body()
+        image_bytes = await request.body()
 
         # 2. Validate image
         validate_image(image_bytes)
@@ -52,7 +52,7 @@ def classify_orange(
         classified_at = datetime.now().astimezone().isoformat()
 
         # 7. Update Blynk
-        blynk_result = update_blynk(
+        blynk_result = await update_blynk(
             device_id=device_id,
             image_url=image_data["image_url"],
             label=label,
