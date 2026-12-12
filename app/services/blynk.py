@@ -9,7 +9,7 @@ load_dotenv()
 BLYNK_AUTH_TOKEN = os.getenv("BLYNK_AUTH_TOKEN")
 BLYNK_BASE_URL = os.getenv(
     "BLYNK_BASE_URL",
-    "https://blynk.cloud"
+    "https://sgp1.blynk.cloud"
 )
 
 
